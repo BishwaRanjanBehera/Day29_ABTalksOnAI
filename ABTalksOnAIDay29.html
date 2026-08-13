@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Operation Lifeline: Supply Chain Crisis Lab</title>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{
+    --bg-0:#0a0e17;
+    --bg-1:#0f1420;
+    --bg-2:#141b2b;
+    --bg-3:#1a2236;
+    --border:#232c42;
+    --border-hi:#324062;
+    --text-0:#eef1f8;
+    --text-1:#b7c0d6;
+    --text-2:#7c88a6;
+    --accent:#4f8cff;
+    --accent-2:#7ee3ff;
+    --good:#3ddc97;
+    --warn:#ffb84d;
+    --bad:#ff5d7a;
+    --purple:#a487ff;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(1200px 800px at 10% -10%, #16203a 0%, transparent 60%),
+                radial-gradient(1000px 700px at 110% 10%, #1a1638 0%, transparent 55%),
+                var(--bg-0);
+    color: var(--text-0);
+    font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    min-height: 100vh;
+  }
+  #root{ min-height:100vh; }
+  .app-shell{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+  h1,h2,h3,h4{ font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand-dot{
+    width:14px;height:14px;border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    box-shadow: 0 0 16px rgba(79,140,255,0.7);
+  }
+  .brand-title{ font-weight:700; letter-spacing:0.3px; font-size:15px; color:var(--text-1); }
+  .stage-pill{
+    font-size:12px;
+    color: var(--text-2);
+    background: var(--bg-2);
+    border:1px solid var(--border);
+    padding:6px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+  .card{
+    background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card:hover{
+    transform: translateY(-3px);
+    border-color: var(--border-hi);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  }
+  .grid{
+    display:grid;
+    gap: 16px;
+  }
+  .grid-2{ grid-template-columns: repeat(2, 1fr); }
+  .grid-3{ grid-template-columns: repeat(3, 1fr); }
+  .grid-4{ grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px){
+    .grid-2,.grid-3,.grid-4{ grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px){
+    .grid-2,.grid-3,.grid-4{ grid-template-columns: 1fr; }
+  }
+  .btn{
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg-3);
+    color: var(--text-0);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.2px;
+  }
+  .btn:hover{
+    background: var(--bg-2);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(79,140,255,0.18);
+  }
+  .btn:active{ transform: translateY(0px) scale(0.98); }
+  .btn:disabled{
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform:none;
+    box-shadow:none;
+  }
+  .btn-primary{
+    background: linear-gradient(135deg, var(--accent), #3f6ee0);
+    border: 1px solid transparent;
+    color: white;
+    box-shadow: 0 10px 24px rgba(79,140,255,0.32);
+  }
+  .btn-primary:hover{
+    filter: brightness(1.08);
+    box-shadow: 0 12px 28px rgba(79,140,255,0.45);
+  }
+  .btn-ghost{
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-1);
+  }
+  .btn-block{ width:100%; text-align:left; }
+  .btn-selected{
+    border-color: var(--good) !important;
+    box-shadow: 0 0 0 2px rgba(61,220,151,0.25) inset, 0 8px 18px rgba(61,220,151,0.15);
+    background: linear-gradient(180deg, rgba(61,220,151,0.08), var(--bg-3));
+  }
+  .pill{
+    display:inline-block;
+    font-size: 11px;
+    font-weight:700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing:0.5px;
+    text-transform: uppercase;
+  }
+  .pill-warn{ background: rgba(255,184,77,0.15); color: var(--warn); border:1px solid rgba(255,184,77,0.35); }
+  .pill-bad{ background: rgba(255,93,122,0.15); color: var(--bad); border:1px solid rgba(255,93,122,0.35); }
+  .pill-good{ background: rgba(61,220,151,0.15); color: var(--good); border:1px solid rgba(61,220,151,0.35); }
+  .pill-accent{ background: rgba(79,140,255,0.15); color: var(--accent-2); border:1px solid rgba(79,140,255,0.35); }
+  .muted{ color: var(--text-2); }
+  .subtle{ color: var(--text-1); }
+  .divider{ height:1px; background: var(--border); margin: 18px 0; border:none; }
+  .stat-label{
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-2);
+    margin-bottom: 4px;
+  }
+  .stat-value{
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-0);
+  }
+  .bar-track{
+    width:100%;
+    height: 10px;
+    background: var(--bg-3);
+    border-radius: 999px;
+    overflow:hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill{
+    height:100%;
+    border-radius: 999px;
+    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-row{ margin-bottom: 14px; }
+  .bar-row-top{
+    display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;
+  }
+  .why-box{
+    background: rgba(79,140,255,0.06);
+    border: 1px dashed rgba(79,140,255,0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-1);
+    margin-top: 10px;
+    line-height:1.5;
+  }
+  .why-box b{ color: var(--accent-2); }
+  .fade-in{
+    animation: fadeIn 0.5s ease both;
+  }
+  @keyframes fadeIn{
+    from{ opacity:0; transform: translateY(8px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .hero{
+    text-align:center;
+    padding: 70px 20px;
+  }
+  .hero h1{
+    font-size: 42px;
+    background: linear-gradient(135deg, #fff, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 14px;
+    letter-spacing: -0.5px;
+  }
+  .hero p{
+    font-size: 16px;
+    color: var(--text-1);
+    max-width: 560px;
+    margin: 0 auto 34px;
+    line-height: 1.6;
+  }
+  .step-track{
+    display:flex;
+    gap:6px;
+    margin-bottom: 24px;
+    flex-wrap:wrap;
+  }
+  .step-chip{
+    flex:1;
+    min-width: 90px;
+    text-align:center;
+    font-size: 11px;
+    font-weight:600;
+    padding: 8px 6px;
+    border-radius: 10px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    letter-spacing:0.3px;
+  }
+  .step-chip.active{
+    background: linear-gradient(135deg, rgba(79,140,255,0.2), rgba(126,227,255,0.08));
+    border-color: var(--accent);
+    color: var(--text-0);
+  }
+  .step-chip.done{
+    color: var(--good);
+    border-color: rgba(61,220,151,0.4);
+  }
+  .option-card{
+    cursor:pointer;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-3);
+    transition: all 0.2s ease;
+  }
+  .option-card:hover{
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .option-card.selected{
+    border-color: var(--good);
+    background: linear-gradient(180deg, rgba(61,220,151,0.08), var(--bg-3));
+  }
+  .option-title{ font-weight:700; font-size:14px; margin-bottom:6px; }
+  .option-desc{ font-size:12.5px; color: var(--text-2); line-height:1.5; }
+  .score-ring-wrap{
+    display:flex; justify-content:center; margin: 10px 0 20px;
+  }
+  .footer-nav{
+    display:flex; justify-content:space-between; align-items:center; margin-top: 26px; gap:12px; flex-wrap:wrap;
+  }
+  .tag-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .kicker{
+    font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color: var(--accent-2); font-weight:700; margin-bottom:8px;
+  }
+  ::selection{ background: rgba(79,140,255,0.4); }
+  input[type=range]{
+    width:100%;
+  }
+  .log-item{
+    display:flex; gap:10px; padding: 10px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .log-item:last-child{ border-bottom:none; }
+  .log-dot{
+    width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;
+  }
+  .scroll-x{
+    overflow-x:auto;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useMemo, useRef } = React;
+
+/* ============================= DATA POOLS ============================= */
+
+const INDUSTRIES = [
+  "Consumer Electronics", "Automotive Parts", "Pharmaceuticals", "Apparel & Footwear",
+  "Home Furniture", "Food & Beverage", "Industrial Machinery", "Toys & Games",
+  "Medical Devices", "Renewable Energy Components"
+];
+
+const COMPANY_PREFIXES = ["Nord", "Vertex", "Solara", "Atlas", "Meridian", "Quantum", "Cascade", "Iron", "Bright", "Summit", "Orbis", "Kestrel", "Halcyon", "Bluewave", "Terra"];
+const COMPANY_SUFFIXES = ["Dynamics", "Industries", "Global", "Works", "Logistics", "Group", "Manufacturing", "Holdings", "Systems", "& Co."];
+
+const COUNTRIES = ["Vietnam", "Mexico", "Poland", "India", "Germany", "Brazil", "Indonesia", "South Korea", "Turkey", "Thailand", "USA", "China", "Bangladesh", "Morocco"];
+
+function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randFloat(min, max, dec=1){ return parseFloat((Math.random() * (max-min) + min).toFixed(dec)); }
+function pick(arr){ return arr[randInt(0, arr.length-1)]; }
+function pickMany(arr, n){
+  const copy = [...arr];
+  const out = [];
+  for(let i=0;i<n && copy.length;i++){
+    const idx = randInt(0, copy.length-1);
+    out.push(copy.splice(idx,1)[0]);
+  }
+  return out;
+}
+function clamp(v, min=0, max=100){ return Math.max(min, Math.min(max, v)); }
+
+function generateCompany(){
+  const name = `${pick(COMPANY_PREFIXES)}${pick(COMPANY_SUFFIXES)}`;
+  const industry = pick(INDUSTRIES);
+  const revenue = randInt(80, 950); // millions
+  const factories = randInt(2, 9);
+  const warehouses = randInt(3, 14);
+  const suppliers = randInt(10, 60);
+  const inventoryDays = randInt(12, 55);
+  const leadTime = randInt(15, 70);
+  const countries = pickMany(COUNTRIES, randInt(3,5));
+  return { name, industry, revenue, factories, warehouses, suppliers, inventoryDays, leadTime, countries };
+}
+
+const CRISES = [
+  {
+    key: "factory_fire",
+    title: "Factory Fire",
+    icon: "🔥",
+    urgency: "Critical",
+    desc: (c) => `A fire has broken out at one of ${c.name}'s primary factories, halting nearly 30% of production capacity. Fire marshals estimate at least 3 weeks before partial operations resume.`,
+    impact: "Production capacity drops sharply, threatening order fulfillment across all regions.",
+    baseline: { cost: 62, inventory: 40, profit: 38, delivery: 35, satisfaction: 45 }
+  },
+  {
+    key: "supplier_bankruptcy",
+    title: "Supplier Bankruptcy",
+    icon: "💸",
+    urgency: "High",
+    desc: (c) => `A key raw-material supplier providing roughly 25% of ${c.name}'s critical components has filed for bankruptcy overnight, freezing shipments already in transit.`,
+    impact: "Component shortages ripple through production lines within days.",
+    baseline: { cost: 55, inventory: 45, profit: 48, delivery: 42, satisfaction: 55 }
+  },
+  {
+    key: "port_strike",
+    title: "Port Strike",
+    icon: "🚢",
+    urgency: "High",
+    desc: (c) => `Dockworkers at a major shipping hub used by ${c.name} have gone on strike indefinitely, stranding dozens of containers at sea and in port yards.`,
+    impact: "Inbound and outbound shipments are delayed, inflating lead times globally.",
+    baseline: { cost: 48, inventory: 55, profit: 52, delivery: 28, satisfaction: 48 }
+  },
+  {
+    key: "cyberattack",
+    title: "Cyberattack on ERP Systems",
+    icon: "🖥️",
+    urgency: "Critical",
+    desc: (c) => `A ransomware attack has locked ${c.name}'s core ERP and warehouse management systems, blinding planners to real-time inventory and order data.`,
+    impact: "Order visibility collapses, causing planning errors and manual workarounds.",
+    baseline: { cost: 58, inventory: 50, profit: 40, delivery: 38, satisfaction: 40 }
+  },
+  {
+    key: "flood",
+    title: "Regional Flooding",
+    icon: "🌊",
+    urgency: "High",
+    desc: (c) => `Severe flooding has damaged roads and a distribution warehouse near one of ${c.name}'s key manufacturing clusters, cutting off ground transport routes.`,
+    impact: "Distribution routes are disrupted, delaying last-mile delivery for weeks.",
+    baseline: { cost: 50, inventory: 42, profit: 46, delivery: 30, satisfaction: 44 }
+  },
+  {
+    key: "raw_material_shortage",
+    title: "Raw Material Shortage",
+    icon: "🧱",
+    urgency: "Medium",
+    desc: (c) => `A global shortage of a critical raw material has spiked input prices by over 40%, and ${c.name}'s buyers are struggling to secure allocation.`,
+    impact: "Input costs surge, squeezing margins and threatening production schedules.",
+    baseline: { cost: 68, inventory: 48, profit: 35, delivery: 50, satisfaction: 52 }
+  },
+  {
+    key: "political_conflict",
+    title: "Political Conflict in Sourcing Region",
+    icon: "⚠️",
+    urgency: "Critical",
+    desc: (c) => `Escalating political conflict in one of ${c.name}'s sourcing countries has triggered export restrictions and safety concerns for local staff.`,
+    impact: "Sourcing from the region becomes unreliable, forcing emergency contingency sourcing.",
+    baseline: { cost: 60, inventory: 38, profit: 34, delivery: 32, satisfaction: 38 }
+  },
+  {
+    key: "shipping_delay",
+    title: "Extended Shipping Delays",
+    icon: "📦",
+    urgency: "Medium",
+    desc: (c) => `Congestion at transshipment hubs has extended average ocean freight times for ${c.name} by 18 days, well beyond contracted lead times.`,
+    impact: "Delivery promises slip, and safety stock buffers are being consumed quickly.",
+    baseline: { cost: 45, inventory: 52, profit: 55, delivery: 34, satisfaction: 50 }
+  }
+];
+
+function generateCrisis(){
+  return pick(CRISES);
+}
+
+/* Six war room actions, each with effects on: cost, inventory, profit, delivery, satisfaction
+   Positive = improvement, Negative = worsens (except cost, where positive = cost goes UP, i.e. bad) */
+const WARROOM_ACTIONS = [
+  {
+    key: "air_freight",
+    title: "Expedite via Air Freight",
+    icon: "✈️",
+    desc: "Switch stranded shipments to air freight to restore delivery speed fast.",
+    why: "Air freight is 4-6x more expensive than ocean/ground, but it can compress lead times from weeks to days — often the fastest lever to protect customer promises during a crisis.",
+    effects: { cost: 18, inventory: 4, profit: -10, delivery: 22, satisfaction: 14 }
+  },
+  {
+    key: "alt_suppliers",
+    title: "Activate Backup Suppliers",
+    icon: "🔗",
+    desc: "Engage pre-qualified alternate suppliers to diversify your source of supply.",
+    why: "Dual-sourcing reduces dependency risk. Backup suppliers may charge a premium initially, but they stabilize inventory flow and reduce the blast radius of a single point of failure.",
+    effects: { cost: 10, inventory: 16, profit: -4, delivery: 8, satisfaction: 6 }
+  },
+  {
+    key: "safety_stock",
+    title: "Draw Down Safety Stock",
+    icon: "🏭",
+    desc: "Release buffer inventory held in warehouses to cover the shortfall immediately.",
+    why: "Safety stock exists exactly for moments like this. It's a fast, low-cost fix — but it's a one-time lever, and it leaves you more exposed if a second disruption hits soon after.",
+    effects: { cost: 2, inventory: -18, profit: 4, delivery: 10, satisfaction: 10 }
+  },
+  {
+    key: "customer_comm",
+    title: "Proactive Customer Communication",
+    icon: "📣",
+    desc: "Get ahead of the disruption with transparent updates and revised delivery windows.",
+    why: "Customers tolerate delays far better when they're informed early. This costs almost nothing operationally but is one of the highest-leverage moves for protecting satisfaction and trust.",
+    effects: { cost: 2, inventory: 0, profit: -1, delivery: 0, satisfaction: 16 }
+  },
+  {
+    key: "reroute_logistics",
+    title: "Reroute Logistics Network",
+    icon: "🗺️",
+    desc: "Redirect shipments through alternate ports, carriers, and distribution routes.",
+    why: "Rerouting avoids the bottleneck entirely rather than paying to push through it. It takes coordination effort and modest cost, but it's a durable fix rather than a band-aid.",
+    effects: { cost: 8, inventory: 6, profit: 0, delivery: 14, satisfaction: 8 }
+  },
+  {
+    key: "price_renegotiate",
+    title: "Emergency Cost Renegotiation",
+    icon: "💰",
+    desc: "Push suppliers and carriers for short-term concessions to offset crisis costs.",
+    why: "Protects your margin during the crisis, but leaning too hard on partners under pressure can damage long-term trust and negotiating leverage down the road.",
+    effects: { cost: -12, inventory: -2, profit: 12, delivery: -4, satisfaction: -6 }
+  },
+  {
+    key: "overtime_production",
+    title: "Authorize Overtime Production",
+    icon: "⏱️",
+    desc: "Run extra shifts at unaffected facilities to make up lost output.",
+    why: "Overtime restores throughput quickly, but labor premiums add cost and running facilities harder increases the risk of quality slips or burnout if extended too long.",
+    effects: { cost: 14, inventory: 10, profit: -6, delivery: 12, satisfaction: 4 }
+  },
+  {
+    key: "do_nothing_wait",
+    title: "Wait and Monitor",
+    icon: "⏳",
+    desc: "Hold off on major moves and monitor the situation for a clearer picture.",
+    why: "Sometimes patience prevents overreaction — but in a live crisis, waiting usually means the disruption keeps compounding while competitors who act decisively pull ahead.",
+    effects: { cost: -2, inventory: -10, profit: -2, delivery: -14, satisfaction: -12 }
+  }
+];
+
+/* Negotiation: 4 rounds, each with 3 choices affecting trust, price, leadTime */
+const NEGOTIATION_ROUNDS = [
+  {
+    prompt: "The supplier opens by citing rising raw material costs and requests a 15% price increase on your next contract.",
+    why: "Your opening response sets the tone for the entire negotiation — anchoring too aggressively or too passively both carry risk.",
+    choices: [
+      { label: "Accept the increase to preserve the relationship", effects: { trust: 12, price: -15, leadTime: 2 }, note: "Trust rises, but margin takes an immediate hit." },
+      { label: "Counter with data on market benchmark pricing", effects: { trust: 4, price: -6, leadTime: 0 }, note: "A balanced, evidence-based counter protects value without souring the relationship." },
+      { label: "Flatly reject and threaten to switch suppliers", effects: { trust: -14, price: 2, leadTime: -6 }, note: "Trust drops sharply and the supplier deprioritizes your orders." }
+    ]
+  },
+  {
+    prompt: "The supplier offers a shorter lead time if you commit to a larger minimum order quantity (MOQ).",
+    why: "Trading volume commitment for speed is common — but overcommitting inventory raises carrying cost and risk if demand shifts.",
+    choices: [
+      { label: "Accept the higher MOQ for faster delivery", effects: { trust: 6, price: -4, leadTime: 10 }, note: "Lead time improves, but you're now carrying more inventory risk." },
+      { label: "Propose a smaller MOQ increase with a trial period", effects: { trust: 8, price: -1, leadTime: 5 }, note: "A collaborative middle ground builds trust with limited downside." },
+      { label: "Decline and keep current order volumes", effects: { trust: -2, price: 0, leadTime: -3 }, note: "Safe on inventory, but you miss a chance to speed up delivery." }
+    ]
+  },
+  {
+    prompt: "Mid-negotiation, the supplier reveals they're also facing capacity constraints from other clients competing for the same slots.",
+    why: "Transparency here is valuable intel. How you respond to a partner's own constraints signals whether you see this as a partnership or a pure transaction.",
+    choices: [
+      { label: "Offer to pay a premium for guaranteed priority capacity", effects: { trust: 10, price: -10, leadTime: 12 }, note: "Costs more, but secures reliable capacity when it matters most." },
+      { label: "Ask for a joint forecasting plan to help them prioritize you fairly", effects: { trust: 14, price: -2, leadTime: 6 }, note: "Builds a durable, mutually beneficial partnership with strong trust gains." },
+      { label: "Pressure them to prioritize you over competitors regardless of cost", effects: { trust: -10, price: 0, leadTime: 3 }, note: "Short-term gain, but strains the relationship and invites future retaliation." }
+    ]
+  },
+  {
+    prompt: "In the final round, the supplier proposes locking in a 12-month contract with fixed pricing in exchange for exclusivity.",
+    why: "Exclusivity trades flexibility for stability. Locking in fixed pricing protects against volatility, but reduces your ability to shop the market if conditions improve.",
+    choices: [
+      { label: "Sign the 12-month exclusive deal", effects: { trust: 10, price: 8, leadTime: 4 }, note: "Strong stability and trust, but you lose sourcing flexibility for a year." },
+      { label: "Negotiate a 6-month deal with a renewal review", effects: { trust: 8, price: 3, leadTime: 3 }, note: "Balances stability with the flexibility to reassess sooner." },
+      { label: "Decline exclusivity and keep sourcing options open", effects: { trust: -4, price: -2, leadTime: -2 }, note: "Maximum flexibility, but you forgo the pricing and priority benefits." }
+    ]
+  }
+];
+
+/* CEO Boardroom: 5 MCQs */
+const CEO_QUESTIONS = [
+  {
+    q: "The board asks how you'll prevent a similar crisis in the future. What's your top priority?",
+    why: "Boards want to see that leaders convert a crisis into a durable structural fix, not just a one-time patch.",
+    options: [
+      { label: "Diversify the supplier base across multiple regions", score: 20, note: "Reduces single-point-of-failure risk — a textbook resilience move." },
+      { label: "Increase safety stock across all warehouses indefinitely", score: 10, note: "Helps short-term, but ties up working capital long-term." },
+      { label: "Do nothing differently; crises are rare and unpredictable", score: -10, note: "Ignoring the lesson leaves the business exposed to repeat risk." },
+      { label: "Blame the affected supplier publicly to manage optics", score: -15, note: "Damages partner trust and signals poor crisis leadership." }
+    ]
+  },
+  {
+    q: "A major customer threatens to cancel their contract over recent delays. How do you respond?",
+    why: "How leaders handle an angry key account under pressure reveals their instinct for balancing short-term relief with long-term trust.",
+    options: [
+      { label: "Personally call the customer with a transparent recovery plan", score: 20, note: "Direct, honest engagement is the highest-trust move available." },
+      { label: "Offer a discount without addressing the root cause", score: 5, note: "Buys some goodwill, but doesn't fix the underlying issue." },
+      { label: "Let the account team handle it without executive involvement", score: -5, note: "Missed opportunity — high-stakes accounts expect leadership visibility." },
+      { label: "Ignore the threat, assuming they won't actually leave", score: -15, note: "A risky gamble that can cost a major revenue relationship." }
+    ]
+  },
+  {
+    q: "Finance flags that crisis response costs are exceeding the quarterly budget. What do you do?",
+    why: "Balancing operational urgency against financial discipline is a core leadership tension during any crisis.",
+    options: [
+      { label: "Review spend line-by-line and cut the lowest-impact actions", score: 18, note: "Disciplined, data-driven cost control without abandoning the response." },
+      { label: "Freeze all crisis spending immediately", score: -10, note: "Risks reopening the crisis by cutting off effective responses too abruptly." },
+      { label: "Approve unlimited additional budget without review", score: -5, note: "Solves the symptom but sets a poor precedent for financial discipline." },
+      { label: "Delay the decision and revisit next quarter", score: -12, note: "Indecision during an active crisis compounds the damage." }
+    ]
+  },
+  {
+    q: "Employees on the front line are stressed and morale is dropping during the crisis response. What's your move?",
+    why: "Sustained crisis response depends on the people executing it — leaders who ignore team wellbeing often see execution quality drop.",
+    options: [
+      { label: "Hold a transparent town hall and recognize the team's effort", score: 18, note: "Transparency and recognition sustain morale through prolonged pressure." },
+      { label: "Push harder on deadlines to resolve the crisis faster", score: -8, note: "Risks burnout and mistakes at the worst possible time." },
+      { label: "Offer temporary flexible hours and additional support staff", score: 14, note: "Practical relief that helps the team sustain performance." },
+      { label: "Say nothing and let managers handle morale independently", score: -6, note: "Leaves a leadership vacuum when visibility matters most." }
+    ]
+  },
+  {
+    q: "A journalist reaches out asking for comment on the disruption's impact on customers. How do you respond?",
+    why: "Public-facing crisis communication shapes brand trust for years — how leaders respond becomes part of the company's reputation.",
+    options: [
+      { label: "Issue a clear, honest statement with a recovery timeline", score: 20, note: "Transparency with press builds long-term credibility." },
+      { label: "Decline to comment entirely", score: -8, note: "Silence often gets read as evasiveness by the public." },
+      { label: "Downplay the severity of the disruption", score: -14, note: "Risks a credibility crisis if the truth surfaces later." },
+      { label: "Redirect blame to suppliers or partners", score: -12, note: "Damages partner relationships and looks defensive publicly." }
+    ]
+  }
+];
+
+/* AI Strategy investments */
+const AI_INVESTMENTS = [
+  {
+    key: "demand_forecasting",
+    title: "Demand Forecasting",
+    icon: "📈",
+    desc: "Machine learning models that predict customer demand using historical and external signals.",
+    impact: "Cuts forecast error significantly, reducing both stockouts and excess inventory.",
+    effects: { inventory: 10, profit: 8, delivery: 4, satisfaction: 6, resilience: 8 }
+  },
+  {
+    key: "inventory_optimization",
+    title: "Inventory Optimization",
+    icon: "📦",
+    desc: "Algorithms that dynamically set safety stock and reorder points per SKU and location.",
+    impact: "Frees up working capital while maintaining service levels across the network.",
+    effects: { inventory: 14, profit: 10, delivery: 2, satisfaction: 4, resilience: 6 }
+  },
+  {
+    key: "supplier_risk_monitoring",
+    title: "Supplier Risk Monitoring",
+    icon: "🛰️",
+    desc: "Real-time risk scoring across the supplier base using news, financial, and geopolitical signals.",
+    impact: "Provides early warning of disruptions before they hit production — the exact capability this crisis exposed as missing.",
+    effects: { inventory: 4, profit: 4, delivery: 6, satisfaction: 4, resilience: 16 }
+  },
+  {
+    key: "warehouse_vision",
+    title: "Warehouse Vision (Computer Vision)",
+    icon: "👁️",
+    desc: "Computer vision systems that track inventory accuracy and automate quality inspection.",
+    impact: "Improves inventory accuracy and catches defects earlier in the fulfillment pipeline.",
+    effects: { inventory: 8, profit: 6, delivery: 8, satisfaction: 8, resilience: 6 }
+  },
+  {
+    key: "procurement_copilot",
+    title: "Procurement Copilot",
+    icon: "🤝",
+    desc: "AI assistant that analyzes supplier contracts, benchmarks pricing, and flags negotiation opportunities.",
+    impact: "Speeds up sourcing decisions and helps negotiators walk in with stronger data-backed positions.",
+    effects: { inventory: 2, profit: 12, delivery: 2, satisfaction: 2, resilience: 8 }
+  }
+];
+
+/* ============================= SMALL REUSABLE COMPONENTS ============================= */
+
+function Bar({ label, value, color, suffix }) {
+  const [display, setDisplay] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => setDisplay(clamp(value)), 50);
+    return () => clearTimeout(t);
+  }, [value]);
+  return (
+    <div className="bar-row">
+      <div className="bar-row-top">
+        <span className="subtle" style={{fontSize:13, fontWeight:600}}>{label}</span>
+        <span style={{fontSize:13, fontWeight:700, color: color}}>{Math.round(clamp(value))}{suffix || ""}</span>
+      </div>
+      <div className="bar-track">
+        <div className="bar-fill" style={{ width: `${display}%`, background: color }}></div>
+      </div>
+    </div>
+  );
+}
+
+function StepTrack({ current }) {
+  const steps = ["Company", "Crisis", "War Room", "Negotiation", "Boardroom", "AI Strategy", "Results"];
+  return (
+    <div className="step-track">
+      {steps.map((s, i) => (
+        <div key={s} className={`step-chip ${i === current ? "active" : i < current ? "done" : ""}`}>
+          {i < current ? "✓ " : ""}{s}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function StatCard({ label, value, sub }) {
+  return (
+    <div className="card" style={{ padding: 16 }}>
+      <div className="stat-label">{label}</div>
+      <div className="stat-value">{value}</div>
+      {sub && <div className="muted" style={{fontSize:12, marginTop:4}}>{sub}</div>}
+    </div>
+  );
+}
+
+function WhyBox({ children }) {
+  return (
+    <div className="why-box"><b>Why this matters:</b> {children}</div>
+  );
+}
+
+/* ============================= SCREEN: WELCOME ============================= */
+
+function WelcomeScreen({ onStart }) {
+  return (
+    <div className="hero fade-in">
+      <div className="brand" style={{justifyContent:"center", marginBottom: 22}}>
+        <div className="brand-dot"></div>
+        <span className="brand-title">OPERATION LIFELINE</span>
+      </div>
+      <h1>Operation Lifeline: Supply Chain Crisis Lab</h1>
+      <p>
+        Step into the role of a Chief Supply Chain Officer at a company facing a live crisis.
+        You'll size up the disruption, make fast decisions under pressure, negotiate with suppliers,
+        answer to the board, and invest in the AI tools that could prevent the next disaster —
+        all explained in plain language, so no supply chain background is required.
+      </p>
+      <button className="btn btn-primary" style={{fontSize:16, padding:"16px 34px"}} onClick={onStart}>
+        Start Simulation →
+      </button>
+      <div className="tag-row" style={{justifyContent:"center", marginTop: 30}}>
+        <span className="pill pill-accent">Randomized every playthrough</span>
+        <span className="pill pill-good">Beginner friendly</span>
+        <span className="pill pill-warn">~10 minute experience</span>
+      </div>
+    </div>
+  );
+}
+
+/* ============================= SCREEN: COMPANY ============================= */
+
+function CompanyScreen({ company, onNext }) {
+  return (
+    <div className="fade-in">
+      <StepTrack current={0} />
+      <div className="kicker">Briefing 1 of 2</div>
+      <h2 style={{fontSize:26, marginBottom:8}}>Meet Your Company</h2>
+      <p className="muted" style={{marginBottom:22, maxWidth:680, lineHeight:1.6}}>
+        Before any crisis hits, you need to know what you're protecting. Here's the profile of the company
+        you're now responsible for. Pay attention to <b style={{color:"var(--text-1)"}}>inventory days</b> and{" "}
+        <b style={{color:"var(--text-1)"}}>lead time</b> — they determine how much cushion you have when something goes wrong.
+      </p>
+
+      <div className="card" style={{marginBottom:20}}>
+        <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:10}}>
+          <div>
+            <h3 style={{fontSize:22}}>{company.name}</h3>
+            <div className="muted" style={{fontSize:13, marginTop:4}}>{company.industry}</div>
+          </div>
+          <span className="pill pill-accent">${company.revenue}M Annual Revenue</span>
+        </div>
+      </div>
+
+      <div className="grid grid-4" style={{marginBottom:16}}>
+        <StatCard label="Factories" value={company.factories} sub="Manufacturing sites" />
+        <StatCard label="Warehouses" value={company.warehouses} sub="Distribution nodes" />
+        <StatCard label="Active Suppliers" value={company.suppliers} sub="Across all tiers" />
+        <StatCard label="Sourcing Countries" value={company.countries.length} sub={company.countries.join(", ")} />
+      </div>
+
+      <div className="grid grid-2" style={{marginBottom:8}}>
+        <div className="card">
+          <div className="stat-label">Inventory Days on Hand</div>
+          <div className="stat-value">{company.inventoryDays} days</div>
+          <WhyBox>This is how long current stock lasts before running out if new supply stops arriving. Lower numbers mean less cushion during a crisis.</WhyBox>
+        </div>
+        <div className="card">
+          <div className="stat-label">Average Supplier Lead Time</div>
+          <div className="stat-value">{company.leadTime} days</div>
+          <WhyBox>This is how long it takes to get new materials after ordering. Longer lead times mean disruptions take longer to recover from.</WhyBox>
+        </div>
+      </div>
+
+      <div className="footer-nav">
+        <span className="muted" style={{fontSize:13}}>Step 1 of 7</span>
+        <button className="btn btn-primary" onClick={onNext}>Continue to Crisis Briefing →</button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================= SCREEN: CRISIS ============================= */
+
+function CrisisScreen({ crisis, company, onNext }) {
+  const urgencyPill = crisis.urgency === "Critical" ? "pill-bad" : crisis.urgency === "High" ? "pill-warn" : "pill-accent";
+  return (
+    <div className="fade-in">
+      <StepTrack current={1} />
+      <div className="kicker">Briefing 2 of 2</div>
+      <h2 style={{fontSize:26, marginBottom:8}}>Crisis Alert</h2>
+      <p className="muted" style={{marginBottom:22, maxWidth:680, lineHeight:1.6}}>
+        This is the disruption you'll be managing for the rest of the simulation. Read it carefully —
+        every decision from here on is a response to this specific event.
+      </p>
+
+      <div className="card" style={{borderColor:"rgba(255,93,122,0.4)"}}>
+        <div style={{display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:10}}>
+          <div style={{display:"flex", alignItems:"center", gap:14}}>
+            <div style={{fontSize:40}}>{crisis.icon}</div>
+            <div>
+              <h3 style={{fontSize:22}}>{crisis.title}</h3>
+              <span className={`pill ${urgencyPill}`} style={{marginTop:6, display:"inline-block"}}>{crisis.urgency} Urgency</span>
+            </div>
+          </div>
+        </div>
+        <hr className="divider" />
+        <p style={{lineHeight:1.7, fontSize:15, color:"var(--text-1)"}}>{crisis.desc(company)}</p>
+        <WhyBox>{crisis.impact}</WhyBox>
+      </div>
+
+      <div className="footer-nav">
+        <span className="muted" style={{fontSize:13}}>Step 2 of 7</span>
+        <button className="btn btn-primary" onClick={onNext}>Enter the War Room →</button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================= SCREEN: WAR ROOM ============================= */
+
+function WarRoomScreen({ crisis, actions, onComplete }) {
+  const [selected, setSelected] = useState([]);
+  const [confirmed, setConfirmed] = useState(false);
+  const [metrics, setMetrics] = useState(crisis.baseline);
+
+  const toggle = (key) => {
+    if (confirmed) return;
+    setSelected(prev => {
+      if (prev.includes(key)) return prev.filter(k => k !== key);
+      if (prev.length >= 3) return prev;
+      return [...prev, key];
+    });
+  };
+
+  const confirm = () => {
+    if (selected.length !== 3) return;
+    let next = { ...crisis.baseline };
+    selected.forEach(key => {
+      const action = actions.find(a => a.key === key);
+      next.cost = clamp(next.cost + action.effects.cost);
+      next.inventory = clamp(next.inventory + action.effects.inventory);
+      next.profit = clamp(next.profit + action.effects.profit);
+      next.delivery = clamp(next.delivery + action.effects.delivery);
+      next.satisfaction = clamp(next.satisfaction + action.effects.satisfaction);
+    });
+    setMetrics(next);
+    setConfirmed(true);
+  };
+
+  const proceed = () => {
+    const chosenActions = actions.filter(a => selected.includes(a.key));
+    onComplete({ metrics, chosenActions });
+  };
+
+  return (
+    <div className="fade-in">
+      <StepTrack current={2} />
+      <div className="kicker">Live Decision</div>
+      <h2 style={{fontSize:26, marginBottom:8}}>War Room: Choose 3 Response Actions</h2>
+      <p className="muted" style={{marginBottom:20, maxWidth:700, lineHeight:1.6}}>
+        You have limited bandwidth to act right now. Pick exactly <b style={{color:"var(--text-1)"}}>three</b> actions
+        from the options below. Each one trades off differently across cost, inventory, profit, delivery speed, and
+        customer satisfaction — there's no single "correct" combination, only trade-offs.
+      </p>
+
+      <div className="grid grid-3" style={{marginBottom: 20}}>
+        {actions.map(action => {
+          const isSelected = selected.includes(action.key);
+          return (
+            <div
+              key={action.key}
+              className={`option-card ${isSelected ? "selected" : ""}`}
+              onClick={() => toggle(action.key)}
+              style={{ opacity: confirmed && !isSelected ? 0.45 : 1 }}
+            >
+              <div style={{display:"flex", justifyContent:"space-between", alignItems:"center"}}>
+                <div style={{fontSize:24}}>{action.icon}</div>
+                {isSelected && <span className="pill pill-good">Selected</span>}
+              </div>
+              <div className="option-title" style={{marginTop:8}}>{action.title}</div>
+              <div className="option-desc">{action.desc}</div>
+              {isSelected && <div className="why-box" style={{marginTop:10}}><b>Why this matters:</b> {action.why}</div>}
+            </div>
+          );
+        })}
+      </div>
+
+      {!confirmed && (
+        <div className="footer-nav">
+          <span className="muted" style={{fontSize:13}}>{selected.length} of 3 selected</span>
+          <button className="btn btn-primary" disabled={selected.length !== 3} onClick={confirm}>
+            Lock In Decisions →
+          </button>
+        </div>
+      )}
+
+      {confirmed && (
+        <div className="card fade-in" style={{marginTop:10}}>
+          <h3 style={{marginBottom:4}}>Impact Simulation</h3>
+          <p className="muted" style={{fontSize:13, marginBottom:18}}>
+            Here's how your three choices reshaped the business, starting from the crisis's initial impact levels.
+          </p>
+          <Bar label="Cost Pressure (lower is better)" value={metrics.cost} color="var(--bad)" suffix="%" />
+          <Bar label="Inventory Health" value={metrics.inventory} color="var(--accent-2)" suffix="%" />
+          <Bar label="Profit Protection" value={metrics.profit} color="var(--good)" suffix="%" />
+          <Bar label="Delivery Speed" value={metrics.delivery} color="var(--purple)" suffix="%" />
+          <Bar label="Customer Satisfaction" value={metrics.satisfaction} color="var(--warn)" suffix="%" />
+          <div className="footer-nav">
+            <span></span>
+            <button className="btn btn-primary" onClick={proceed}>Continue to Negotiation →</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================= SCREEN: NEGOTIATION ============================= */
+
+function NegotiationScreen({ onComplete }) {
+  const [round, setRound] = useState(0);
+  const [state, setState] = useState({ trust: 50, price: 50, leadTime: 50 });
+  const [log, setLog] = useState([]);
+  const [lastNote, setLastNote] = useState(null);
+
+  const roundData = NEGOTIATION_ROUNDS[round];
+
+  const choose = (choice) => {
+    const next = {
+      trust: clamp(state.trust + choice.effects.trust),
+      price: clamp(state.price + choice.effects.price),
+      leadTime: clamp(state.leadTime + choice.effects.leadTime),
+    };
+    setState(next);
+    setLastNote(choice.note);
+    setLog(prev => [...prev, { round: round + 1, choice: choice.label, note: choice.note }]);
+  };
+
+  const next = () => {
+    setLastNote(null);
+    if (round < NEGOTIATION_ROUNDS.length - 1) {
+      setRound(round + 1);
+    } else {
+      const negotiationScore = Math.round((state.trust + state.price + state.leadTime) / 3);
+      onComplete({ negotiation: state, negotiationScore, negotiationLog: log });
+    }
+  };
+
+  return (
+    <div className="fade-in">
+      <StepTrack current={3} />
+      <div className="kicker">Round {round + 1} of {NEGOTIATION_ROUNDS.length}</div>
+      <h2 style={{fontSize:26, marginBottom:8}}>Supplier Negotiation</h2>
+      <p className="muted" style={{marginBottom:20, maxWidth:700, lineHeight:1.6}}>
+        You're now negotiating directly with a critical supplier to stabilize your supply. Every round affects three
+        things: <b style={{color:"var(--text-1)"}}>Trust</b> (the relationship), <b style={{color:"var(--text-1)"}}>Price</b> (your
+        cost position — higher is better for you), and <b style={{color:"var(--text-1)"}}>Lead Time</b> (how fast they'll deliver — higher is better).
+      </p>
+
+      <div className="grid grid-3" style={{marginBottom:20}}>
+        <div className="card" style={{padding:14}}>
+          <div className="stat-label">Trust</div>
+          <div className="bar-track" style={{marginTop:6}}>
+            <div className="bar-fill" style={{width:`${state.trust}%`, background:"var(--accent-2)"}}></div>
+          </div>
+        </div>
+        <div className="card" style={{padding:14}}>
+          <div className="stat-label">Price Position</div>
+          <div className="bar-track" style={{marginTop:6}}>
+            <div className="bar-fill" style={{width:`${state.price}%`, background:"var(--good)"}}></div>
+          </div>
+        </div>
+        <div className="card" style={{padding:14}}>
+          <div className="stat-label">Lead Time Position</div>
+          <div className="bar-track" style={{marginTop:6}}>
+            <div className="bar-fill" style={{width:`${state.leadTime}%`, background:"var(--purple)"}}></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 style={{fontSize:18, marginBottom:10}}>{roundData.prompt}</h3>
+        <WhyBox>{roundData.why}</WhyBox>
+        <hr className="divider" />
+        {!lastNote ? (
+          <div className="grid" style={{gridTemplateColumns:"1fr", gap:12}}>
+            {roundData.choices.map((choice, i) => (
+              <div key={i} className="option-card" onClick={() => choose(choice)}>
+                <div className="option-title">{choice.label}</div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="fade-in">
+            <div className="why-box" style={{borderColor:"rgba(61,220,151,0.4)", background:"rgba(61,220,151,0.06)"}}>
+              <b>Outcome:</b> {lastNote}
+            </div>
+            <div className="footer-nav">
+              <span className="muted" style={{fontSize:13}}>Round {round + 1} of {NEGOTIATION_ROUNDS.length}</span>
+              <button className="btn btn-primary" onClick={next}>
+                {round < NEGOTIATION_ROUNDS.length - 1 ? "Next Round →" : "Finish Negotiation →"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================= SCREEN: CEO BOARDROOM ============================= */
+
+function BoardroomScreen({ onComplete }) {
+  const [qIndex, setQIndex] = useState(0);
+  const [totalScore, setTotalScore] = useState(0);
+  const [answered, setAnswered] = useState(null);
+  const [log, setLog] = useState([]);
+
+  const question = CEO_QUESTIONS[qIndex];
+
+  const choose = (opt) => {
+    setAnswered(opt);
+  };
+
+  const next = () => {
+    const newScore = totalScore + answered.score;
+    const newLog = [...log, { q: question.q, choice: answered.label, note: answered.note, score: answered.score }];
+    setTotalScore(newScore);
+    setLog(newLog);
+    setAnswered(null);
+    if (qIndex < CEO_QUESTIONS.length - 1) {
+      setQIndex(qIndex + 1);
+    } else {
+      const maxScore = CEO_QUESTIONS.length * 20;
+      const leadershipScore = Math.round(clamp((newScore / maxScore) * 100, 0, 100));
+      onComplete({ leadershipScore, leadershipLog: newLog });
+    }
+  };
+
+  return (
+    <div className="fade-in">
+      <StepTrack current={4} />
+      <div className="kicker">Question {qIndex + 1} of {CEO_QUESTIONS.length}</div>
+      <h2 style={{fontSize:26, marginBottom:8}}>CEO Boardroom</h2>
+      <p className="muted" style={{marginBottom:20, maxWidth:700, lineHeight:1.6}}>
+        The board wants to hear how you're leading through this crisis. These questions test judgment beyond the
+        operational fixes — communication, financial discipline, and people leadership all matter here.
+      </p>
+
+      <div className="card">
+        <h3 style={{fontSize:18, marginBottom:10}}>{question.q}</h3>
+        <WhyBox>{question.why}</WhyBox>
+        <hr className="divider" />
+        {!answered ? (
+          <div className="grid" style={{gridTemplateColumns:"1fr", gap:12}}>
+            {question.options.map((opt, i) => (
+              <div key={i} className="option-card" onClick={() => choose(opt)}>
+                <div className="option-title">{opt.label}</div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="fade-in">
+            <div className="why-box" style={{
+              borderColor: answered.score >= 0 ? "rgba(61,220,151,0.4)" : "rgba(255,93,122,0.4)",
+              background: answered.score >= 0 ? "rgba(61,220,151,0.06)" : "rgba(255,93,122,0.06)"
+            }}>
+              <b>Board reaction:</b> {answered.note}
+            </div>
+            <div className="footer-nav">
+              <span className="muted" style={{fontSize:13}}>Question {qIndex + 1} of {CEO_QUESTIONS.length}</span>
+              <button className="btn btn-primary" onClick={next}>
+                {qIndex < CEO_QUESTIONS.length - 1 ? "Next Question →" : "Continue to AI Strategy →"}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================= SCREEN: AI STRATEGY ============================= */
+
+function AIStrategyScreen({ onComplete }) {
+  const [selected, setSelected] = useState([]);
+  const [confirmed, setConfirmed] = useState(false);
+
+  const toggle = (key) => {
+    if (confirmed) return;
+    setSelected(prev => {
+      if (prev.includes(key)) return prev.filter(k => k !== key);
+      if (prev.length >= 2) return prev;
+      return [...prev, key];
+    });
+  };
+
+  const confirm = () => {
+    if (selected.length !== 2) return;
+    setConfirmed(true);
+  };
+
+  const proceed = () => {
+    const investments = AI_INVESTMENTS.filter(a => selected.includes(a.key));
+    let resilienceGain = 0, profitGain = 0, inventoryGain = 0, deliveryGain = 0, satisfactionGain = 0;
+    investments.forEach(inv => {
+      resilienceGain += inv.effects.resilience;
+      profitGain += inv.effects.profit;
+      inventoryGain += inv.effects.inventory;
+      deliveryGain += inv.effects.delivery;
+      satisfactionGain += inv.effects.satisfaction;
+    });
+    onComplete({ investments, aiEffects: { resilienceGain, profitGain, inventoryGain, deliveryGain, satisfactionGain } });
+  };
+
+  return (
+    <div className="fade-in">
+      <StepTrack current={5} />
+      <div className="kicker">Forward Strategy</div>
+      <h2 style={{fontSize:26, marginBottom:8}}>AI Investment Strategy</h2>
+      <p className="muted" style={{marginBottom:20, maxWidth:700, lineHeight:1.6}}>
+        With the immediate crisis stabilizing, the board has approved budget for exactly two AI investments to
+        strengthen the supply chain against future disruptions. Choose wisely — this shapes your long-term resilience score.
+      </p>
+
+      <div className="grid grid-3" style={{marginBottom:20}}>
+        {AI_INVESTMENTS.map(inv => {
+          const isSelected = selected.includes(inv.key);
+          return (
+            <div
+              key={inv.key}
+              className={`option-card ${isSelected ? "selected" : ""}`}
+              onClick={() => toggle(inv.key)}
+              style={{ opacity: confirmed && !isSelected ? 0.45 : 1 }}
+            >
+              <div style={{display:"flex", justifyContent:"space-between", alignItems:"center"}}>
+                <div style={{fontSize:24}}>{inv.icon}</div>
+                {isSelected && <span className="pill pill-good">Selected</span>}
+              </div>
+              <div className="option-title" style={{marginTop:8}}>{inv.title}</div>
+              <div className="option-desc">{inv.desc}</div>
+              {isSelected && <div className="why-box" style={{marginTop:10}}><b>Expected impact:</b> {inv.impact}</div>}
+            </div>
+          );
+        })}
+      </div>
+
+      {!confirmed && (
+        <div className="footer-nav">
+          <span className="muted" style={{fontSize:13}}>{selected.length} of 2 selected</span>
+          <button className="btn btn-primary" disabled={selected.length !== 2} onClick={confirm}>
+            Confirm Investments →
+          </button>
+        </div>
+      )}
+
+      {confirmed && (
+        <div className="card fade-in">
+          <h3 style={{marginBottom:14}}>Projected Long-Term Impact</h3>
+          <div className="footer-nav">
+            <span></span>
+            <button className="btn btn-primary" onClick={proceed}>View Final Dashboard →</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================= SCREEN: FINAL DASHBOARD ============================= */
+
+function ScoreRing({ score }) {
+  const [display, setDisplay] = useState(0);
+  useEffect(() => {
+    const t = setTimeout(() => setDisplay(score), 100);
+    return () => clearTimeout(t);
+  }, [score]);
+  const radius = 70;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (display / 100) * circumference;
+  const color = score >= 75 ? "var(--good)" : score >= 50 ? "var(--warn)" : "var(--bad)";
+  return (
+    <div className="score-ring-wrap">
+      <svg width="170" height="170" viewBox="0 0 170 170">
+        <circle cx="85" cy="85" r={radius} fill="none" stroke="var(--bg-3)" strokeWidth="14" />
+        <circle
+          cx="85" cy="85" r={radius} fill="none" stroke={color} strokeWidth="14"
+          strokeDasharray={circumference} strokeDashoffset={offset} strokeLinecap="round"
+          transform="rotate(-90 85 85)"
+          style={{ transition: "stroke-dashoffset 1s cubic-bezier(0.22,1,0.36,1)" }}
+        />
+        <text x="85" y="78" textAnchor="middle" fontSize="34" fontWeight="700" fill="var(--text-0)">{Math.round(score)}</text>
+        <text x="85" y="102" textAnchor="middle" fontSize="12" fill="var(--text-2)">OVERALL SCORE</text>
+      </svg>
+    </div>
+  );
+}
+
+function computeFeedback(data) {
+  const { company, crisis, warroom, negotiation, leadership, ai, overall } = data;
+
+  // Determine biggest mistake
+  const mistakes = [];
+  if (warroom.metrics.cost > 65) mistakes.push("Your War Room choices let crisis costs spiral higher than necessary.");
+  if (warroom.metrics.satisfaction < 45) mistakes.push("Customer satisfaction was neglected during the initial response.");
+  if (negotiation.negotiation.trust < 40) mistakes.push("The supplier negotiation damaged trust more than it needed to, which could hurt future deals.");
+  if (leadership.leadershipScore < 50) mistakes.push("Some boardroom answers prioritized short-term optics over sound leadership judgment.");
+  if (warroom.chosenActions.some(a => a.key === "do_nothing_wait")) mistakes.push("Choosing to 'Wait and Monitor' let the disruption compound before action was taken.");
+  const biggestMistake = mistakes.length > 0 ? mistakes[0] : "No major missteps stood out — your decisions were consistently sound under pressure.";
+
+  // Determine best decision
+  const bests = [];
+  if (warroom.chosenActions.some(a => a.key === "customer_comm")) bests.push("Prioritizing proactive customer communication protected trust at very low cost.");
+  if (warroom.chosenActions.some(a => a.key === "alt_suppliers")) bests.push("Activating backup suppliers reduced dependency risk and stabilized inventory flow.");
+  if (negotiation.negotiation.trust > 70) bests.push("Your negotiation approach built strong supplier trust, setting up better terms long-term.");
+  if (leadership.leadershipScore > 75) bests.push("Your boardroom answers showed strong, transparent leadership under pressure.");
+  if (ai.investments.some(i => i.key === "supplier_risk_monitoring")) bests.push("Investing in Supplier Risk Monitoring directly addresses the blind spot this crisis exposed.");
+  const bestDecision = bests.length > 0 ? bests[0] : "Your steady, balanced decision-making avoided major pitfalls throughout the crisis.";
+
+  // Expert recommendation based on crisis type
+  const recMap = {
+    factory_fire: "Invest in multi-site production redundancy so a single facility outage never threatens 30%+ of capacity again.",
+    supplier_bankruptcy: "Build a formal dual-sourcing policy for all critical components, with pre-qualified backup suppliers on standby.",
+    port_strike: "Diversify shipping routes and carriers across multiple ports to avoid single-corridor dependency.",
+    cyberattack: "Implement redundant, offline-capable systems for critical inventory visibility so a single breach can't blind the whole operation.",
+    flood: "Map climate and geographic risk across your logistics network and build contingency routing for high-risk regions.",
+    raw_material_shortage: "Lock in long-term supply agreements for critical materials and explore substitute materials where feasible.",
+    political_conflict: "Reduce geographic concentration risk by diversifying sourcing countries for politically sensitive regions.",
+    shipping_delay: "Increase safety stock for high-velocity SKUs and build buffer time into customer-facing delivery promises."
+  };
+  const expertRecommendation = recMap[crisis.key];
+
+  // Lessons learned
+  const lessons = [
+    "Resilience comes from redundancy — single points of failure in suppliers, ports, or facilities are the biggest systemic risk.",
+    "Fast, transparent communication with customers costs little but protects satisfaction disproportionately.",
+    "Negotiation trust is a long-term asset — short-term pressure tactics can win a round but cost you leverage later.",
+    "AI-driven visibility tools like risk monitoring and demand forecasting shift a company from reactive to proactive.",
+    "Leadership under crisis is judged as much by communication and composure as by the operational fixes themselves."
+  ];
+
+  return { biggestMistake, bestDecision, expertRecommendation, lessons };
+}
+
+function FinalDashboard({ data, onReplay }) {
+  const { company, crisis, warroom, negotiation, leadership, ai } = data;
+
+  const costControl = clamp(100 - warroom.metrics.cost);
+  const resilience = clamp(50 + ai.aiEffects.resilienceGain + (negotiation.negotiation.trust - 50) * 0.2);
+  const riskManagement = clamp((resilience + costControl) / 2 + (negotiation.negotiationScore - 50) * 0.15);
+  const customerSatisfaction = clamp(warroom.metrics.satisfaction + ai.aiEffects.satisfactionGain * 0.5);
+  const negotiationScore = negotiation.negotiationScore;
+  const leadershipScore = leadership.leadershipScore;
+
+  const overall = Math.round(
+    (leadershipScore * 0.2) +
+    (negotiationScore * 0.15) +
+    (resilience * 0.2) +
+    (costControl * 0.15) +
+    (riskManagement * 0.15) +
+    (customerSatisfaction * 0.15)
+  );
+
+  const feedback = useMemo(() => computeFeedback({ company, crisis, warroom, negotiation, leadership, ai, overall }), []);
+
+  let headline, headlineColor;
+  if (overall >= 80) { headline = "Exceptional Crisis Leadership"; headlineColor = "var(--good)"; }
+  else if (overall >= 60) { headline = "Solid, Steady Crisis Management"; headlineColor = "var(--accent-2)"; }
+  else if (overall >= 40) { headline = "A Rocky Road Through the Crisis"; headlineColor = "var(--warn)"; }
+  else { headline = "The Crisis Left Lasting Damage"; headlineColor = "var(--bad)"; }
+
+  return (
+    <div className="fade-in">
+      <StepTrack current={6} />
+      <div className="kicker">Final Report</div>
+      <h2 style={{fontSize:26, marginBottom:4}}>Crisis Resolution Dashboard</h2>
+      <p className="muted" style={{marginBottom:20}}>{company.name} — {crisis.title}</p>
+
+      <div className="card" style={{textAlign:"center", marginBottom:20}}>
+        <ScoreRing score={overall} />
+        <h3 style={{ color: headlineColor, fontSize: 20 }}>{headline}</h3>
+      </div>
+
+      <div className="grid grid-3" style={{marginBottom:20}}>
+        <div className="card">
+          <Bar label="Leadership" value={leadershipScore} color="var(--accent-2)" suffix="/100" />
+        </div>
+        <div className="card">
+          <Bar label="Negotiation" value={negotiationScore} color="var(--purple)" suffix="/100" />
+        </div>
+        <div className="card">
+          <Bar label="Resilience" value={resilience} color="var(--good)" suffix="/100" />
+        </div>
+        <div className="card">
+          <Bar label="Cost Control" value={costControl} color="var(--warn)" suffix="/100" />
+        </div>
+        <div className="card">
+          <Bar label="Risk Management" value={riskManagement} color="var(--accent)" suffix="/100" />
+        </div>
+        <div className="card">
+          <Bar label="Customer Satisfaction" value={customerSatisfaction} color="var(--bad)" suffix="/100" />
+        </div>
+      </div>
+
+      <div className="grid grid-2" style={{marginBottom:20}}>
+        <div className="card">
+          <div className="kicker" style={{color:"var(--bad)"}}>Biggest Mistake</div>
+          <p style={{lineHeight:1.6, fontSize:14, color:"var(--text-1)"}}>{feedback.biggestMistake}</p>
+        </div>
+        <div className="card">
+          <div className="kicker" style={{color:"var(--good)"}}>Best Decision</div>
+          <p style={{lineHeight:1.6, fontSize:14, color:"var(--text-1)"}}>{feedback.bestDecision}</p>
+        </div>
+      </div>
+
+      <div className="card" style={{marginBottom:20}}>
+        <div className="kicker">Expert Recommendation</div>
+        <p style={{lineHeight:1.6, fontSize:14, color:"var(--text-1)"}}>{feedback.expertRecommendation}</p>
+      </div>
+
+      <div className="card" style={{marginBottom:20}}>
+        <div className="kicker">Lessons Learned</div>
+        {feedback.lessons.map((lesson, i) => (
+          <div className="log-item" key={i}>
+            <div className="log-dot" style={{background:"var(--accent-2)"}}></div>
+            <span style={{color:"var(--text-1)", lineHeight:1.5}}>{lesson}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="card" style={{marginBottom:20}}>
+        <div className="kicker">Your AI Investments</div>
+        <div className="grid grid-2">
+          {ai.investments.map(inv => (
+            <div key={inv.key} style={{display:"flex", gap:10, alignItems:"flex-start"}}>
+              <div style={{fontSize:20}}>{inv.icon}</div>
+              <div>
+                <div style={{fontWeight:700, fontSize:14}}>{inv.title}</div>
+                <div className="muted" style={{fontSize:12.5, lineHeight:1.5}}>{inv.impact}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{textAlign:"center", marginTop: 34}}>
+        <button className="btn btn-primary" style={{fontSize:15, padding:"14px 30px"}} onClick={onReplay}>
+          ↻ Replay with a New Company & Crisis
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================= APP ROOT ============================= */
+
+function App() {
+  const [screen, setScreen] = useState("welcome"); // welcome, company, crisis, warroom, negotiation, boardroom, ai, dashboard
+  const [company, setCompany] = useState(null);
+  const [crisis, setCrisis] = useState(null);
+  const [warroomResult, setWarroomResult] = useState(null);
+  const [negotiationResult, setNegotiationResult] = useState(null);
+  const [leadershipResult, setLeadershipResult] = useState(null);
+  const [aiResult, setAiResult] = useState(null);
+
+  const actionsForRun = useMemo(() => {
+    // pick 6 random distinct war room actions each run
+    return pickMany(WARROOM_ACTIONS, 6);
+  }, [company, crisis]);
+
+  const startSimulation = () => {
+    const c = generateCompany();
+    const cr = generateCrisis();
+    setCompany(c);
+    setCrisis(cr);
+    setWarroomResult(null);
+    setNegotiationResult(null);
+    setLeadershipResult(null);
+    setAiResult(null);
+    setScreen("company");
+  };
+
+  const restart = () => {
+    setScreen("welcome");
+  };
+
+  let content = null;
+  if (screen === "welcome") {
+    content = <WelcomeScreen onStart={startSimulation} />;
+  } else if (screen === "company") {
+    content = <CompanyScreen company={company} onNext={() => setScreen("crisis")} />;
+  } else if (screen === "crisis") {
+    content = <CrisisScreen crisis={crisis} company={company} onNext={() => setScreen("warroom")} />;
+  } else if (screen === "warroom") {
+    content = (
+      <WarRoomScreen
+        crisis={crisis}
+        actions={actionsForRun}
+        onComplete={(result) => { setWarroomResult(result); setScreen("negotiation"); }}
+      />
+    );
+  } else if (screen === "negotiation") {
+    content = (
+      <NegotiationScreen
+        onComplete={(result) => { setNegotiationResult(result); setScreen("boardroom"); }}
+      />
+    );
+  } else if (screen === "boardroom") {
+    content = (
+      <BoardroomScreen
+        onComplete={(result) => { setLeadershipResult(result); setScreen("ai"); }}
+      />
+    );
+  } else if (screen === "ai") {
+    content = (
+      <AIStrategyScreen
+        onComplete={(result) => { setAiResult(result); setScreen("dashboard"); }}
+      />
+    );
+  } else if (screen === "dashboard") {
+    content = (
+      <FinalDashboard
+        data={{
+          company, crisis,
+          warroom: warroomResult,
+          negotiation: negotiationResult,
+          leadership: leadershipResult,
+          ai: aiResult
+        }}
+        onReplay={startSimulation}
+      />
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <div className="topbar">
+        <div className="brand">
+          <div className="brand-dot"></div>
+          <span className="brand-title">OPERATION LIFELINE</span>
+        </div>
+        <span className="stage-pill">
+          {screen === "welcome" ? "Standing By" : `${company ? company.name : ""}${crisis ? " · " + crisis.title : ""}`}
+        </span>
+      </div>
+      {content}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+</script>
+</body>
+</html>
